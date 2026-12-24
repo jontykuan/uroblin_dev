@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Raw art sources (keep game-ready assets in game/assets/)
+art_src/
+
+# Godot 4 generated files
+game/.godot/
+*.import
+*.translation
+export_presets.cfg
+
+# Python / simulation caches & logs
+__pycache__/
+*.py[cod]
+.venv/
+sim/logs/
+sim/muse_results*/
+
+# OS / editor noise & build archives
+.DS_Store
+Thumbs.db
+*.tmp
+dist/

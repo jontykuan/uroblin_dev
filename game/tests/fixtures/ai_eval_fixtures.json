@@ -1,0 +1,1442 @@
+[
+  {
+    "name": "d1_capture_special",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 2,
+      "zeros_count": 2,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 4,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "WARRIOR",
+            "position": 6,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "WARRIOR",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 2,
+    "zeros_count": 2,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 1,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "MOVE",
+      "piece_idx": 0,
+      "steps": 2,
+      "target_tile_id": -1,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  },
+  {
+    "name": "d1_warrior_snipe",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 2,
+      "zeros_count": 2,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "WARRIOR",
+            "position": 7,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "WARRIOR",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "PRIEST",
+            "position": 9,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "PRIEST",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 2,
+    "zeros_count": 2,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 1,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "WARRIOR_SNIPE",
+      "piece_idx": 5,
+      "steps": 2,
+      "target_tile_id": 9,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  },
+  {
+    "name": "d1_scribe_reroll_on_zero",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 0,
+      "zeros_count": 4,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "SCRIBE",
+            "position": 3,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "DIVINER",
+            "position": 1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 0,
+    "zeros_count": 4,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 1,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "SCRIBE_REROLL",
+      "piece_idx": -1,
+      "steps": 0,
+      "target_tile_id": -1,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  },
+  {
+    "name": "d2_avoid_exposed_tile6_pick_rosette0",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 4,
+      "zeros_count": 0,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 2,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": 4,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 4,
+    "zeros_count": 0,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 2,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "MOVE",
+      "piece_idx": 1,
+      "steps": 4,
+      "target_tile_id": -1,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  },
+  {
+    "name": "d2_rosette_extra_turn_maximize",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 1,
+      "zeros_count": 3,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 6,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 8,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 1,
+    "zeros_count": 3,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 2,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "MOVE",
+      "piece_idx": 0,
+      "steps": 1,
+      "target_tile_id": -1,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  },
+  {
+    "name": "d2_terminal_win_finish",
+    "initial_snapshot": {
+      "schema_version": "1.0",
+      "boss_id": "UNCLASSED",
+      "turn_number": 0,
+      "current_faction": "PLAYER",
+      "is_extra_turn": false,
+      "last_roll": 2,
+      "zeros_count": 2,
+      "scholar_reroll_used": false,
+      "is_king_boss": false,
+      "max_on_board": 7,
+      "pieces": {
+        "PLAYER": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 12,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 4,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 14,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 14,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 14,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 14,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "PLAYER",
+            "piece_class": "UNCLASSED",
+            "position": 14,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ],
+        "ENEMY": [
+          {
+            "piece_idx": 0,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 1,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 2,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 3,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 4,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 5,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          },
+          {
+            "piece_idx": 6,
+            "roster_id": "",
+            "faction": "ENEMY",
+            "piece_class": "UNCLASSED",
+            "position": -1,
+            "mason_walls_placed": 0,
+            "brewer_modifier": 0
+          }
+        ]
+      },
+      "in_match_roster": [],
+      "walls": {},
+      "fake_rosettes": {},
+      "faction_seeds": {
+        "PLAYER": 0,
+        "ENEMY": 0
+      },
+      "faction_scrolls": {
+        "PLAYER": null,
+        "ENEMY": null
+      },
+      "scores": {
+        "PLAYER": 6,
+        "ENEMY": 0
+      },
+      "captured_this_match": [],
+      "enemy_captured_total": 0,
+      "is_game_over": false
+    },
+    "roll": 2,
+    "zeros_count": 2,
+    "weights": {
+      "schema_version": "1.1",
+      "difficulty": "NORMAL",
+      "search_depth": 2,
+      "noise": 0.0,
+      "global_weights": {
+        "capture_special": 10.0,
+        "capture_unclassed": 6.0,
+        "land_rosette": 5.0,
+        "land_fake_rosette": 4.0,
+        "finish_piece": 12.0,
+        "advance_progress": 1.0,
+        "enter_board": 1.5,
+        "place_wall": 0.5,
+        "warrior_snipe": 9.0,
+        "scribe_store": 2.0,
+        "use_seed_cost": -0.5,
+        "brewer_hit_enemy": 3.0,
+        "brewer_hit_ally": 2.0,
+        "scholar_reroll": 3.5
+      },
+      "state_weights": {
+        "threatened_prob": -8.0,
+        "rosette_control": 3.5,
+        "race_progress_diff": 4.0,
+        "resource_bank": 1.5,
+        "wall_intercept": 2.0,
+        "attack_pressure": 2.5
+      },
+      "class_weights": {
+        "UNCLASSED": {
+          "priority": 1.0,
+          "rosette_bonus": 0.5
+        },
+        "MASON": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "WARRIOR": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "PRIEST": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "SCRIBE": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "FARMER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "BREWER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        },
+        "DIVINER": {
+          "priority": 1.0,
+          "rosette_bonus": 1.5
+        }
+      }
+    },
+    "expected_action_dict": {
+      "action_type": "MOVE",
+      "piece_idx": 0,
+      "steps": 2,
+      "target_tile_id": -1,
+      "use_farmer_seeds": 0,
+      "use_scribe_scroll": false,
+      "place_mason_wall": false
+    }
+  }
+]

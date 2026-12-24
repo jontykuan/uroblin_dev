@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1",
+  "difficulty": "NORMAL",
+  "search_depth": 2,
+  "noise": 0.0,
+  "global_weights": {
+    "capture_special": 10.0,
+    "capture_unclassed": 6.0,
+    "land_rosette": 5.0,
+    "land_fake_rosette": 4.0,
+    "finish_piece": 12.0,
+    "advance_progress": 1.0,
+    "enter_board": 1.5,
+    "place_wall": 0.5,
+    "warrior_snipe": 9.0,
+    "scribe_store": 2.0,
+    "use_seed_cost": -0.5,
+    "brewer_hit_enemy": 3.0,
+    "brewer_hit_ally": 2.0,
+    "scholar_reroll": 3.5
+  },
+  "state_weights": {
+    "threatened_prob": -8.0,
+    "rosette_control": 3.5,
+    "race_progress_diff": 4.0,
+    "resource_bank": 1.5,
+    "wall_intercept": 2.0,
+    "attack_pressure": 2.5
+  },
+  "class_weights": {
+    "UNCLASSED": {
+      "priority": 1.0,
+      "rosette_bonus": 0.5
+    },
+    "MASON": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "WARRIOR": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "PRIEST": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "SCRIBE": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "FARMER": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "BREWER": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    },
+    "DIVINER": {
+      "priority": 1.0,
+      "rosette_bonus": 1.5
+    }
+  }
+}
