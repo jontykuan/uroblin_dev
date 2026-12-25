@@ -676,7 +676,8 @@ def process_portraits() -> list[dict[str, Any]]:
         out_dir = GAME_ASSETS / "portraits" / boss_id
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / f"{stage_name}.png"
-        canvas.save(out_path, optimize=True, compress_level=9)
+        q_canvas = canvas.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
+        q_canvas.save(out_path, optimize=True, compress_level=9)
         contact_items.append((f"{boss_id}/{stage_name}", out_path))
         qa_results.append(qa_asset(out_path, canvas.size, full_bleed=False, key_color=kcol))
 
