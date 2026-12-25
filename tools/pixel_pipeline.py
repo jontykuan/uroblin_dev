@@ -585,7 +585,7 @@ def process_pieces(pixel_size: int = 48) -> list[dict[str, Any]]:
                 keyed = key_border_flood(img, tol=42.0)
 
             snapped = crop_and_pad(keyed, pixel_size, pixel_size, pad=2, full_bleed=False)
-            snapped = quantize_no_dither(snapped, colors=24)
+            snapped = quantize_no_dither(snapped, colors=32)
             snapped = cleanup_lone_pixels(snapped, min_component=4)
             snapped = add_pixel_outline(snapped)
             out_path = out_dir / f"{name}.png"
