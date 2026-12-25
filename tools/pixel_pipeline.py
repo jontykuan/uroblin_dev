@@ -165,15 +165,39 @@ def key_chroma(img: Image.Image, key_color: tuple[int, int, int], tol: float = 7
 
     out = arr.copy()
     out[bg, 3] = 0.0
-    # Despill 2-px rim adjacent to background
-    for _ in range(2):
+    # Despill 3-px rim adjacent to background + neutral channel clamp for green/magenta spill
+    for _ in range(3):
         padded = np.pad(bg, 1, mode="constant", constant_values=True)
         near_bg = (~bg) & (padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2] | padded[1:-1, 2:])
-        if key_color in ((255, 0, 255), (0, 255, 0)):
-            spill = near_bg & (dist < tol * 1.85)
-            out[spill, 3] = 0.0
-            bg = bg | spill
-    return Image.fromarray(out.astype(np.uint8), "RGBA")
+        if key_color == (0, 255, 0):
+            spill_kill = near_bg & (dist < tol * 1.95)
+            out[spill_kill, 3] = 0.0
+            bg = bg | spill_kill
+        elif key_color == (255, 0, 255):
+            spill_kill = near_bg & (dist < tol * 1.95)
+            out[spill_kill, 3] = 0.0
+            bg = bg | spill_kill
+
+    # Neutralize residual chroma-key tint on surviving opaque/edge pixels (e.g. hair strands, bowstrings, veils)
+    alive = out[:, :, 3] > 0
+    if key_color == (0, 255, 0):
+        max_rb = np.maximum(out[:, :, 0], out[:, :, 2])
+        g_excess = out[:, :, 1] - max_rb
+        spilled = alive & (g_excess > 6.0)
+        out[spilled, 1] = max_rb[spilled]
+    elif key_color == (255, 0, 255):
+        # Clamp magenta excess on surviving edge pixels
+        min_rb = np.minimum(out[:, :, 0], out[:, :, 2])
+        m_excess = min_rb - out[:, :, 1]
+        padded_bg = np.pad(bg, 2, mode="constant", constant_values=True)
+        edge_band = alive & (
+            padded_bg[:-4, 2:-2] | padded_bg[4:, 2:-2] | padded_bg[2:-2, :-4] | padded_bg[2:-2, 4:]
+        )
+        spilled = edge_band & (m_excess > 18.0)
+        avg = (out[:, :, 0] + out[:, :, 1] + out[:, :, 2]) / 3.0
+        out[spilled, 0] = avg[spilled]
+        out[spilled, 2] = avg[spilled]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 
 
 def key_border_flood(img: Image.Image, tol: float = 42.0, hollow_center: bool = False) -> Image.Image:
@@ -598,10 +622,73 @@ def process_pieces(pixel_size: int = 48) -> list[dict[str, Any]]:
     return qa_results
 
 
+def process_portraits() -> list[dict[str, Any]]:
+    src_dir = ART_SRC / "concepts" / "portraits"
+    qa_results: list[dict[str, Any]] = []
+    contact_items: list[tuple[str, Path]] = []
+    if not src_dir.exists():
+        return qa_results
+
+    for src in sorted(src_dir.iterdir()):
+        if src.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+            continue
+        stem = src.stem  # e.g. mason_stage_0
+        if "_stage_" in stem:
+            boss_id, stage_num = stem.split("_stage_", 1)
+            stage_name = f"stage_{stage_num}"
+        else:
+            boss_id, stage_name = stem, "stage_0"
+
+        img = Image.open(src).convert("RGBA")
+        arr = np.array(img, dtype=np.float32)
+        corners = np.array([arr[4, 4, :3], arr[4, -5, :3], arr[-5, 4, :3], arr[-5, -5, :3]])
+        med = np.median(corners, axis=0)
+        if med[0] > 180 and med[2] > 180 and med[1] < 90:
+            kcol: tuple[int, int, int] | None = (255, 0, 255)
+            keyed = key_chroma(img, kcol, tol=72.0)
+        elif med[1] > 180 and med[0] < 90 and med[2] < 90:
+            kcol = (0, 255, 0)
+            keyed = key_chroma(img, kcol, tol=72.0)
+        elif arr[4, 4, 3] < 20:
+            kcol = None
+            keyed = img
+        else:
+            kcol = None
+            keyed = key_border_flood(img, tol=42.0)
+
+        # Crop tightly to opaque subject, scale height to 1080px preserving aspect, center with 24px pad
+        karr = np.array(keyed)
+        ys, xs = np.where(karr[:, :, 3] >= 128)
+        if len(xs) > 0 and len(ys) > 0:
+            crop = keyed.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+            target_h = 1080
+            pad = 24
+            avail_h = target_h - 2 * pad
+            scale = avail_h / crop.height
+            nw = max(1, int(round(crop.width * scale)))
+            nh = max(1, int(round(crop.height * scale)))
+            resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGBA", (nw + 2 * pad, target_h), (0, 0, 0, 0))
+            canvas.paste(resized, (pad, pad))
+        else:
+            canvas = keyed
+
+        out_dir = GAME_ASSETS / "portraits" / boss_id
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"{stage_name}.png"
+        canvas.save(out_path, optimize=True, compress_level=9)
+        contact_items.append((f"{boss_id}/{stage_name}", out_path))
+        qa_results.append(qa_asset(out_path, canvas.size, full_bleed=False, key_color=kcol))
+
+    build_contact_sheet(contact_items, ART_SRC / "qa" / "portraits_contact.png", zoom=1)
+    (ART_SRC / "qa" / "portraits_qa.json").write_text(json.dumps(qa_results, indent=2, ensure_ascii=False), encoding="utf-8")
+    return qa_results
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=["board", "pieces", "all"])
-    parser.add_argument("--size", type=int, default=48, choices=[48, 64])
+    parser.add_argument("target", choices=["board", "pieces", "portraits", "all"])
+    parser.add_argument("--size", type=int, default=64, choices=[48, 64])
     parser.add_argument("--aether-rmbg", action="store_true")
     args = parser.parse_args()
 
@@ -610,6 +697,8 @@ def main() -> None:
         out["board"] = process_board(use_aether_rmbg=args.aether_rmbg, pixel_size=args.size)
     if args.target in ("pieces", "all"):
         out["pieces"] = process_pieces(pixel_size=args.size)
+    if args.target in ("portraits", "all"):
+        out["portraits"] = process_portraits()
     print(json.dumps(out, indent=2, ensure_ascii=False))
 
 
