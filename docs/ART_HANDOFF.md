@@ -1,6 +1,6 @@
 # 《Uroblin if Royal》美術部門交接規格書（Art Handoff）
 
-**文件版本**：v1.3（定調日系動漫奇幻風格＋Rinotuna 角色設計原則；`board/` 與 `pieces/` 全面升級 `64×64` 高畫質像素）  
+**文件版本**：v1.4（定案：`board/` 與 `pieces/` 全面採用 `64×64` 高畫質像素、補入 `ui/hud_frame.png`、全面對齊 [CHARACTER_DESIGN_BIBLE.md](file:///d:/cykuan/happ/Uroblin/docs/CHARACTER_DESIGN_BIBLE.md) v2.0 純美索不達米亞 × Rinotuna 減法原則）  
 **角色設計聖經**：詳見 [CHARACTER_DESIGN_BIBLE.md](file:///d:/cykuan/happ/Uroblin/docs/CHARACTER_DESIGN_BIBLE.md)（各職業獨立主設計理念、形狀語言、60-30-10 配色與動感姿勢規範）  
 **目標平台**：PC Windows（1920×1080 基準，Godot 4.6.2）  
 **美術管線**：Gemini 網頁版任務模式 / 本地 Nano Banana（日系動漫精美原案圖）＋ 本地決定性高畫質像素轉換管線 / AetherForgeAI（`board/`、`pieces/` 轉 `64×64` 像素）＋ Colab / ComfyUI（LoRA / ControlNet 固定角色一致性與 R18 差分圖層）＋ 本地整合端（後處理、平行視覺審查與 Godot 接線）
@@ -131,18 +131,20 @@ art_src/
 game/assets/
 ├── board/                            # 共 12 張（像素風 Nearest；board_bg 除外）
 │   ├── board_bg.png                  # 棋盤底圖（1920x1080）
-│   ├── tile_normal.png               # 48x48（備案 64x64）
-│   ├── tile_rosette.png              # 48x48（備案 64x64）
-│   ├── token_wall.png                # 48x48（備案 64x64，透明底）
-│   ├── token_fake_rosette_player.png # 48x48（備案 64x64，透明底）
-│   ├── token_fake_rosette_enemy.png  # 48x48（備案 64x64，透明底）
-│   ├── dice_0.png                    # 32x32 或 48x48（透明底）
-│   ├── dice_1.png                    # 32x32 或 48x48（透明底）
-│   ├── icon_seed.png                 # 24x24 或 32x32（透明底）
-│   ├── fx_brewer_buff.png            # 24x24 或 32x32（透明底）
-│   ├── fx_brewer_debuff.png          # 24x24 或 32x32（透明底）
-│   └── outline_hover.png             # 48x48（備案 64x64，中空透明底）
-├── pieces/                           # 共 16 張（像素風 Nearest，透明底，48x48／備案 64x64）
+│   ├── tile_normal.png               # 64x64
+│   ├── tile_rosette.png              # 64x64
+│   ├── token_wall.png                # 64x64（透明底）
+│   ├── token_fake_rosette_player.png # 64x64（透明底）
+│   ├── token_fake_rosette_enemy.png  # 64x64（透明底）
+│   ├── dice_0.png                    # 32x32（透明底）
+│   ├── dice_1.png                    # 32x32（透明底）
+│   ├── icon_seed.png                 # 48x48（透明底）
+│   ├── fx_brewer_buff.png            # 48x48（透明底）
+│   ├── fx_brewer_debuff.png          # 48x48（透明底）
+│   └── outline_hover.png             # 64x64（中空透明底）
+├── ui/
+│   └── hud_frame.png                 # 1920x1080（中央透明 1684x846 視窗）
+├── pieces/                           # 共 16 張（像素風 Nearest，透明底，64x64）
 │   ├── player_<class>.png            # unclassed, mason, brewer, diviner, priest, warrior, farmer, scribe (8 張)
 │   └── enemy_<class>.png             # unclassed, mason, brewer, diviner, priest, warrior, farmer, scribe (8 張)
 ├── portraits/
