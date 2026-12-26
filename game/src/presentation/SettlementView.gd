@@ -1,11 +1,14 @@
 extends Control
 class_name SettlementView
 
+const AssetRegistryScript = preload("res://src/presentation/AssetRegistry.gd")
+
 signal return_to_camp_requested()
 
 var last_summary: Dictionary = {}
 var _ui_built: bool = false
 var _summary_label: Label = null
+var _portrait_rect: TextureRect = null
 
 
 func _ensure_ui() -> void:
@@ -14,8 +17,11 @@ func _ensure_ui() -> void:
 	_ui_built = true
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(460, 260)
+	panel.custom_minimum_size = Vector2(680, 380)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 16)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
 	_summary_label = Label.new()
 	_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -24,7 +30,13 @@ func _ensure_ui() -> void:
 	btn.pressed.connect(request_return_to_camp)
 	box.add_child(_summary_label)
 	box.add_child(btn)
-	panel.add_child(box)
+	_portrait_rect = TextureRect.new()
+	_portrait_rect.custom_minimum_size = Vector2(220, 320)
+	_portrait_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hbox.add_child(box)
+	hbox.add_child(_portrait_rect)
+	panel.add_child(hbox)
 	add_child(panel)
 
 
@@ -53,6 +65,8 @@ func present_result(result: Dictionary) -> Dictionary:
 			cg_tier,
 		]
 	)
+	if _portrait_rect != null and not last_summary["boss_id"].is_empty():
+		_portrait_rect.texture = AssetRegistryScript.get_portrait_texture(last_summary["boss_id"], 0)
 	return last_summary.duplicate(true)
 
 

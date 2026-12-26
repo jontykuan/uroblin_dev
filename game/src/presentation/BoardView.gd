@@ -5,6 +5,7 @@ const ActionDataScript = preload("res://src/logic/ActionData.gd")
 const MatchSnapshotScript = preload("res://src/logic/MatchSnapshot.gd")
 const UrEngineScript = preload("res://src/logic/UrEngine.gd")
 const PieceNodeScript = preload("res://src/presentation/PieceNode.gd")
+const AssetRegistryScript = preload("res://src/presentation/AssetRegistry.gd")
 
 signal action_submitted(action)
 signal match_settled(result: Dictionary)
@@ -98,25 +99,50 @@ func set_highlighted_pieces(indices: Array[int]) -> void:
 	queue_redraw()
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _draw_tile_markers(tid: int, rect: Rect2) -> void:
-	if UrEngineScript.ROSETTE_TILES.has(tid):
-		draw_circle(rect.get_center(), cell_size * 0.16, Color(0.95, 0.78, 0.25))
 	if engine == null:
 		return
 	if engine.walls.has(tid) and not engine.walls[tid].is_empty():
-		draw_rect(rect.grow(-8.0), Color(0.55, 0.55, 0.62, 0.85), false, 4.0)
+		var wall_tex: Texture2D = AssetRegistryScript.get_board_texture("token_wall.png")
+		if wall_tex != null:
+			draw_texture_rect(wall_tex, rect, false)
+		else:
+			draw_rect(rect.grow(-8.0), Color(0.55, 0.55, 0.62, 0.85), false, 4.0)
 	if engine.fake_rosettes.has(tid) and not engine.fake_rosettes[tid].is_empty():
-		draw_arc(rect.get_center(), cell_size * 0.22, 0.0, TAU, 16, Color(0.75, 0.35, 0.90), 2.5)
+		var owners: Array = engine.fake_rosettes[tid]
+		for owner_f in owners:
+			var f_name := "token_fake_rosette_player.png" if str(owner_f) == "PLAYER" else "token_fake_rosette_enemy.png"
+			var f_tex: Texture2D = AssetRegistryScript.get_board_texture(f_name)
+			if f_tex != null:
+				draw_texture_rect(f_tex, rect, false)
+			else:
+				draw_arc(rect.get_center(), cell_size * 0.22, 0.0, TAU, 16, Color(0.75, 0.35, 0.90), 2.5)
 
 
 func _draw() -> void:
+	var bg_tex: Texture2D = AssetRegistryScript.get_board_texture("board_bg.png")
+	if bg_tex != null:
+		draw_texture_rect(bg_tex, Rect2(-72.0, -150.0, 1280.0, 720.0), false)
+	var normal_tex: Texture2D = AssetRegistryScript.get_board_texture("tile_normal.png")
+	var rosette_tex: Texture2D = AssetRegistryScript.get_board_texture("tile_rosette.png")
 	for tid in UrEngineScript.TILE_COORDS.keys():
 		var coord: Vector2i = UrEngineScript.TILE_COORDS[tid]
 		var display_row: int = 2 - coord.x
 		var rect := Rect2(float(coord.y) * cell_size, float(display_row) * cell_size, cell_size, cell_size)
-		var bg := Color(0.24, 0.20, 0.16) if UrEngineScript.ROSETTE_TILES.has(tid) else Color(0.16, 0.17, 0.20)
-		draw_rect(rect, bg, true)
-		draw_rect(rect, Color(0.45, 0.48, 0.54), false, 2.0)
+		var is_ros: bool = UrEngineScript.ROSETTE_TILES.has(tid)
+		var tile_tex: Texture2D = rosette_tex if is_ros else normal_tex
+		if tile_tex != null:
+			draw_texture_rect(tile_tex, rect, false)
+		else:
+			var bg := Color(0.24, 0.20, 0.16) if is_ros else Color(0.16, 0.17, 0.20)
+			draw_rect(rect, bg, true)
+			draw_rect(rect, Color(0.45, 0.48, 0.54), false, 2.0)
+			if is_ros:
+				draw_circle(rect.get_center(), cell_size * 0.16, Color(0.95, 0.78, 0.25))
 		_draw_tile_markers(int(tid), rect)
 
 

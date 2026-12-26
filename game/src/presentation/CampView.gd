@@ -3,6 +3,7 @@ class_name CampView
 
 const MatchSnapshotScript = preload("res://src/logic/MatchSnapshot.gd")
 const UrEngineScript = preload("res://src/logic/UrEngine.gd")
+const AssetRegistryScript = preload("res://src/presentation/AssetRegistry.gd")
 
 const BOSS_IDS: Array[String] = [
 	"MASON", "WARRIOR", "PRIEST", "SCRIBE", "FARMER", "BREWER", "DIVINER", "KING"
@@ -18,6 +19,7 @@ var _roster_box: HFlowContainer = null
 var _preview_label: Label = null
 var _boss_box: HFlowContainer = null
 var _status_label: Label = null
+var _portrait_rect: TextureRect = null
 
 
 func _ensure_ui() -> void:
@@ -30,11 +32,15 @@ func _ensure_ui() -> void:
 	margin.add_theme_constant_override("margin_top", 24)
 	margin.add_theme_constant_override("margin_right", 24)
 	margin.add_theme_constant_override("margin_bottom", 24)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 24)
+
 	var root := VBoxContainer.new()
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_theme_constant_override("separation", 12)
 
 	var title := Label.new()
-	title.text = "《Uroblin if Royal》營地整備（白盒試玩）"
+	title.text = "《Uroblin if Royal》營地整備"
 	root.add_child(title)
 
 	var r_hdr := Label.new()
@@ -63,7 +69,15 @@ func _ensure_ui() -> void:
 	_status_label = Label.new()
 	root.add_child(_status_label)
 
-	margin.add_child(root)
+	_portrait_rect = TextureRect.new()
+	_portrait_rect.custom_minimum_size = Vector2(360, 520)
+	_portrait_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+	hbox.add_child(root)
+	hbox.add_child(_portrait_rect)
+	margin.add_child(hbox)
 	add_child(margin)
 
 
@@ -102,9 +116,14 @@ func _refresh_ui() -> void:
 		var btn := Button.new()
 		var mark := "▶ " if b_id == selected_boss_id else ""
 		btn.text = "%s%s %s (墮落:%d)" % [mark, _boss_tier_tag(b_id), b_id, get_boss_corruption(b_id)]
+		var b_icon: Texture2D = AssetRegistryScript.get_badge_texture(b_id)
+		if b_icon != null:
+			btn.icon = b_icon
 		btn.pressed.connect(func(): select_boss(b_id))
 		_boss_box.add_child(btn)
 	_status_label.text = "目前目標關主：%s" % selected_boss_id
+	if _portrait_rect != null:
+		_portrait_rect.texture = AssetRegistryScript.get_portrait_texture(selected_boss_id, 0)
 
 
 func bind_campaign(p_campaign) -> void:

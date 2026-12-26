@@ -3,6 +3,7 @@ class_name MatchHud
 
 const ActionDataScript = preload("res://src/logic/ActionData.gd")
 const MatchSnapshotScript = preload("res://src/logic/MatchSnapshot.gd")
+const AssetRegistryScript = preload("res://src/presentation/AssetRegistry.gd")
 
 const AI_STEP_CAP: int = 16
 
@@ -13,6 +14,7 @@ var _ui_built: bool = false
 var _has_rolled_this_turn: bool = false
 var _ai_busy: bool = false
 var _info_label: Label = null
+var _dice_box: HBoxContainer = null
 var _roll_btn: Button = null
 var _faction_box: VBoxContainer = null
 var _pieces_box: HFlowContainer = null
@@ -33,6 +35,10 @@ func _ensure_ui() -> void:
 	_info_label = Label.new()
 	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	root.add_child(_info_label)
+
+	_dice_box = HBoxContainer.new()
+	_dice_box.add_theme_constant_override("separation", 6)
+	root.add_child(_dice_box)
 
 	_roll_btn = Button.new()
 	_roll_btn.text = "擲骰 (Roll Dice)"
@@ -89,9 +95,35 @@ func _refresh_ui() -> void:
 	_clear_box(_faction_box)
 	_clear_box(_pieces_box)
 	_clear_box(_actions_box)
+	if _dice_box != null:
+		_clear_box(_dice_box)
 	if board_view == null or board_view.engine == null:
 		return
 	var eng = board_view.engine
+	if _dice_box != null:
+		var ones: int = clampi(int(eng.last_roll), 0, 4)
+		var tex_1: Texture2D = AssetRegistryScript.get_board_texture("dice_1.png")
+		var tex_0: Texture2D = AssetRegistryScript.get_board_texture("dice_0.png")
+		for di in range(4):
+			var dtex: Texture2D = tex_1 if di < ones else tex_0
+			if dtex != null:
+				var tr := TextureRect.new()
+				tr.texture = dtex
+				tr.custom_minimum_size = Vector2(36, 36)
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				_dice_box.add_child(tr)
+		var seed_tex: Texture2D = AssetRegistryScript.get_board_texture("icon_seed.png")
+		if seed_tex != null:
+			for _si in range(int(eng.faction_seeds["PLAYER"])):
+				var str_icon := TextureRect.new()
+				str_icon.texture = seed_tex
+				str_icon.custom_minimum_size = Vector2(28, 28)
+				str_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				str_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				str_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				_dice_box.add_child(str_icon)
 	var est_corruption: int = maxi(0, 7 - int(eng.scores["ENEMY"])) + int(eng.enemy_captured_total)
 	_info_label.text = (
 		"關主: %s | 回合: %d | 當前: %s\n比分: 玩家 %d/7 vs 敵方 %d/7\n骰點: %d (0骰:%d) | 種子: 玩家 %d / 敵方 %d\n本場捕獲: %d | 預估墮落: +%d"
