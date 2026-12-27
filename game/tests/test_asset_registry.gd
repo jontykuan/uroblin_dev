@@ -71,4 +71,19 @@ func run(_runner) -> Array[String]:
 				failures.append("Missing VFX sheet (%s): %s" % [vs, ev])
 	AssetRegistryScript.vfx_style = "royal_gold"
 
+	# 7. New SFW presentation assets (camp/settlement BGs, turn banners, portrait frame)
+	# Note: portraits/goblin_squad.png is intentionally held by strict visual QA until model-authored anime pass
+	if AssetRegistryScript.get_camp_bg_texture() == null:
+		failures.append("Missing ui/camp_bg.png")
+	if AssetRegistryScript.get_settlement_bg_texture(true) == null:
+		failures.append("Missing ui/settlement_victory_bg.png")
+	if AssetRegistryScript.get_settlement_bg_texture(false) == null:
+		failures.append("Missing ui/settlement_defeat_bg.png")
+	if AssetRegistryScript.get_turn_banner_texture("PLAYER") == null:
+		failures.append("Missing ui/banner_turn_player.png")
+	if AssetRegistryScript.get_turn_banner_texture("ENEMY") == null:
+		failures.append("Missing ui/banner_turn_enemy.png")
+	if AssetRegistryScript.get_portrait_frame_texture() == null:
+		failures.append("Missing ui/portrait_frame.png")
+
 	return failures

@@ -78,5 +78,28 @@ static func get_hud_frame_texture() -> Texture2D:
 	return load_texture("res://assets/ui/hud_frame.png")
 
 
+static func get_goblin_squad_texture() -> Texture2D:
+	return load_texture("res://assets/portraits/goblin_squad.png")
+
+
+static func get_camp_bg_texture() -> Texture2D:
+	return load_texture("res://assets/ui/camp_bg.png")
+
+
+static func get_settlement_bg_texture(is_victory: bool) -> Texture2D:
+	var fname := "settlement_victory_bg.png" if is_victory else "settlement_defeat_bg.png"
+	return load_texture("res://assets/ui/%s" % fname)
+
+
+static func get_turn_banner_texture(faction: String) -> Texture2D:
+	var is_player := faction.strip_edges().to_upper() == "PLAYER"
+	var fname := "banner_turn_player.png" if is_player else "banner_turn_enemy.png"
+	return load_texture("res://assets/ui/%s" % fname)
+
+
+static func get_portrait_frame_texture() -> Texture2D:
+	return load_texture("res://assets/ui/portrait_frame.png")
+
+
 static func get_vfx_texture(event_name: String) -> Texture2D:
 	return load_texture("res://assets/vfx/%s/vfx_%s.png" % [vfx_style, event_name.to_lower()])

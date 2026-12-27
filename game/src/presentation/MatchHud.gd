@@ -20,12 +20,54 @@ var _faction_box: VBoxContainer = null
 var _pieces_box: HFlowContainer = null
 var _actions_box: VBoxContainer = null
 var _log_label: Label = null
+var _hud_frame_rect: TextureRect = null
+var _turn_banner_rect: TextureRect = null
+var _goblin_squad_rect: TextureRect = null
+var _boss_portrait_rect: TextureRect = null
 
 
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
 	_ui_built = true
+	_hud_frame_rect = TextureRect.new()
+	_hud_frame_rect.texture = AssetRegistryScript.get_hud_frame_texture()
+	_hud_frame_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud_frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hud_frame_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_hud_frame_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_hud_frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_frame_rect.z_index = -1
+	add_child(_hud_frame_rect)
+
+	_turn_banner_rect = TextureRect.new()
+	_turn_banner_rect.position = Vector2(96, 16)
+	_turn_banner_rect.size = Vector2(464, 72)
+	_turn_banner_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_turn_banner_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_turn_banner_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_turn_banner_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_turn_banner_rect)
+
+	_goblin_squad_rect = TextureRect.new()
+	_goblin_squad_rect.texture = AssetRegistryScript.get_goblin_squad_texture()
+	_goblin_squad_rect.position = Vector2(24, 412)
+	_goblin_squad_rect.size = Vector2(200, 224)
+	_goblin_squad_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_goblin_squad_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_goblin_squad_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_goblin_squad_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_goblin_squad_rect)
+
+	_boss_portrait_rect = TextureRect.new()
+	_boss_portrait_rect.position = Vector2(420, 412)
+	_boss_portrait_rect.size = Vector2(168, 224)
+	_boss_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_boss_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_boss_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_boss_portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_boss_portrait_rect)
+
 	var panel := PanelContainer.new()
 	panel.position = Vector2(660, 20)
 	panel.custom_minimum_size = Vector2(460, 600)
@@ -100,6 +142,14 @@ func _refresh_ui() -> void:
 	if board_view == null or board_view.engine == null:
 		return
 	var eng = board_view.engine
+	if _hud_frame_rect != null and _hud_frame_rect.texture == null:
+		_hud_frame_rect.texture = AssetRegistryScript.get_hud_frame_texture()
+	if _turn_banner_rect != null:
+		_turn_banner_rect.texture = AssetRegistryScript.get_turn_banner_texture(eng.current_faction)
+	if _goblin_squad_rect != null and _goblin_squad_rect.texture == null:
+		_goblin_squad_rect.texture = AssetRegistryScript.get_goblin_squad_texture()
+	if _boss_portrait_rect != null:
+		_boss_portrait_rect.texture = AssetRegistryScript.get_portrait_texture(eng.boss_id, 0)
 	if _dice_box != null:
 		var ones: int = clampi(int(eng.last_roll), 0, 4)
 		var tex_1: Texture2D = AssetRegistryScript.get_board_texture("dice_1.png")

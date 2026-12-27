@@ -395,19 +395,37 @@ def make_symmetric_hover_frame(size: int = 48) -> Image.Image:
     return img
 
 
-def qa_asset(path: Path, expected_size: tuple[int, int], full_bleed: bool, key_color: tuple[int, int, int] | None = None) -> dict[str, Any]:
-    img = Image.open(path).convert("RGBA")
+def qa_asset(
+    path: Path,
+    expected_size: tuple[int, int],
+    full_bleed: bool,
+    key_color: tuple[int, int, int] | None = None,
+    highres_aa: bool = False,
+    hollow_rect: tuple[int, int, int, int] | None = None,
+) -> dict[str, Any]:
+    raw_img = Image.open(path)
+    raw_mode = raw_img.mode
+    img = raw_img.convert("RGBA")
     arr = np.array(img)
     w, h = img.size
     warns: list[str] = []
     fails: list[str] = []
+
+    if raw_mode == "P":
+        fails.append("indexed_palette_mode:P")
+    elif full_bleed:
+        if raw_mode not in ("RGBA", "RGB"):
+            fails.append(f"invalid_color_mode:{raw_mode}")
+    else:
+        if raw_mode != "RGBA":
+            fails.append(f"invalid_color_mode:{raw_mode}")
 
     if (w, h) != expected_size:
         fails.append(f"size_mismatch:{w}x{h}!=expected_{expected_size[0]}x{expected_size[1]}")
 
     alpha = arr[:, :, 3]
     semi = int(np.sum((alpha > 0) & (alpha < 255)))
-    if not full_bleed and semi > 0:
+    if not full_bleed and not highres_aa and semi > 0:
         warns.append(f"semi_transparent_px:{semi}")
 
     op = alpha >= 128
@@ -417,27 +435,140 @@ def qa_asset(path: Path, expected_size: tuple[int, int], full_bleed: bool, key_c
     if not full_bleed and fill_ratio > 0.96:
         warns.append(f"keying_suspect_fill:{fill_ratio:.3f}")
 
-    if not full_bleed and np.any(op):
+    if not full_bleed and hollow_rect is None and not highres_aa and np.any(op):
         border_op = int(np.sum(op[0, :]) + np.sum(op[-1, :]) + np.sum(op[:, 0]) + np.sum(op[:, -1]))
         if border_op > 0:
             warns.append(f"touches_canvas_edge:{border_op}px")
 
-    if key_color is not None and np.any(op):
+    hollow_intrusion: int | None = None
+    if hollow_rect is not None:
+        x0, y0, x1, y1 = hollow_rect
+        cx0, cy0 = max(0, x0), max(0, y0)
+        cx1, cy1 = min(w, x1), min(h, y1)
+        if cx0 >= cx1 or cy0 >= cy1:
+            fails.append(f"invalid_hollow_rect:{hollow_rect}")
+        else:
+            hollow_intrusion = int(np.sum(alpha[cy0:cy1, cx0:cx1] > 0))
+            if hollow_intrusion > 0:
+                fails.append(f"hollow_rect_intrusion:{hollow_intrusion}px")
+
+    spill_mask = (alpha >= 32) if highres_aa else op
+    if key_color is not None and np.any(spill_mask):
         kr, kg, kb = key_color
         rgb = arr[:, :, :3].astype(np.float32)
         dist = np.sqrt((rgb[:, :, 0] - kr) ** 2 + (rgb[:, :, 1] - kg) ** 2 + (rgb[:, :, 2] - kb) ** 2)
-        spill = int(np.sum(op & (dist < 60.0)))
+        spill = int(np.sum(spill_mask & (dist < 60.0)))
         if spill > 0:
             warns.append(f"key_ring_spill:{spill}px")
 
     status = "FAIL" if fails else ("WARN" if warns else "PASS")
-    return {
-        "file": str(path.relative_to(ROOT)),
+    try:
+        rel_file = str(path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        rel_file = str(path)
+
+    res: dict[str, Any] = {
+        "file": rel_file,
+        "mode": raw_mode,
         "size": f"{w}x{h}",
         "fill_ratio": round(fill_ratio, 3),
+        "semi_transparent_px": semi,
         "status": status,
         "warns": warns,
         "fails": fails,
+    }
+    if hollow_intrusion is not None:
+        res["hollow_rect_intrusion"] = hollow_intrusion
+    return res
+
+
+def _norm_fg_luma(luma: np.ndarray, alpha: np.ndarray, fg_mask: np.ndarray) -> np.ndarray:
+    out = np.zeros_like(luma, dtype=np.float32)
+    if not np.any(fg_mask):
+        return out
+    vals = luma[fg_mask]
+    mu = float(np.mean(vals))
+    sd = float(np.std(vals))
+    norm = np.clip((luma - mu) / max(sd, 0.04) * 0.25 + 0.5, 0.0, 1.0)
+    out[fg_mask] = norm[fg_mask] * alpha[fg_mask]
+    return out
+
+
+def _sobel_mag(img2d: np.ndarray) -> np.ndarray:
+    p = np.pad(img2d, 1, mode="edge")
+    gx = (-p[:-2, :-2] + p[:-2, 2:] - 2.0 * p[1:-1, :-2] + 2.0 * p[1:-1, 2:] - p[2:, :-2] + p[2:, 2:]) * 0.25
+    gy = (-p[:-2, :-2] - 2.0 * p[:-2, 1:-1] - p[:-2, 2:] + p[2:, :-2] + 2.0 * p[2:, 1:-1] + p[2:, 2:]) * 0.25
+    return np.sqrt(gx * gx + gy * gy)
+
+
+def compute_structural_delta(path_a: Path, path_b: Path) -> dict[str, Any]:
+    """Foreground-normalized structural diff (luminance-normalized MAD + Sobel gradient MAD + alpha union diff)."""
+    img_a = Image.open(path_a).convert("RGBA")
+    img_b = Image.open(path_b).convert("RGBA")
+    size_changed = img_a.size != img_b.size
+    if size_changed:
+        resample = Image.Resampling.NEAREST if max(img_a.size) <= 128 else Image.Resampling.BILINEAR
+        img_b = img_b.resize(img_a.size, resample)
+
+    a = np.array(img_a, dtype=np.float32) / 255.0
+    b = np.array(img_b, dtype=np.float32) / 255.0
+    a_alpha = a[:, :, 3]
+    b_alpha = b[:, :, 3]
+    fg_a = a_alpha > 0.02
+    fg_b = b_alpha > 0.02
+    fg_union = fg_a | fg_b
+
+    if not np.any(fg_union):
+        return {
+            "path_a": str(path_a),
+            "path_b": str(path_b),
+            "size_changed": size_changed,
+            "structural_delta": 0.0,
+            "luma_norm_mad": 0.0,
+            "sobel_grad_mad": 0.0,
+            "alpha_union_mad": 0.0,
+            "fg_iou": 1.0,
+            "raw_rgb_mad": 0.0,
+            "is_trivial_color_shift": True,
+            "passes_highres": False,
+            "passes_pixel": False,
+        }
+
+    fg_inter = fg_a & fg_b
+    fg_iou = float(np.sum(fg_inter) / max(1, int(np.sum(fg_union))))
+
+    luma_a = 0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]
+    luma_b = 0.299 * b[:, :, 0] + 0.587 * b[:, :, 1] + 0.114 * b[:, :, 2]
+    ln_a = _norm_fg_luma(luma_a, a_alpha, fg_a)
+    ln_b = _norm_fg_luma(luma_b, b_alpha, fg_b)
+
+    grad_a = _sobel_mag(ln_a)
+    grad_b = _sobel_mag(ln_b)
+
+    luma_norm_mad = float(np.mean(np.abs(ln_a - ln_b)[fg_union]))
+    sobel_grad_mad = float(np.mean(np.abs(grad_a - grad_b)[fg_union]))
+    alpha_union_mad = float(np.mean(np.abs(a_alpha - b_alpha)[fg_union]))
+    raw_rgb_mad = float(np.mean(np.abs(a[:, :, :3] - b[:, :, :3])[fg_union]))
+
+    structural_delta = float(0.45 * luma_norm_mad + 0.35 * sobel_grad_mad + 0.20 * alpha_union_mad)
+    is_trivial_color_shift = bool(
+        (alpha_union_mad < 0.01 and luma_norm_mad < 0.025 and sobel_grad_mad < 0.025)
+        or (structural_delta < 0.025 and raw_rgb_mad >= 0.015)
+    )
+
+    return {
+        "path_a": str(path_a),
+        "path_b": str(path_b),
+        "size_changed": size_changed,
+        "structural_delta": round(structural_delta, 5),
+        "luma_norm_mad": round(luma_norm_mad, 5),
+        "sobel_grad_mad": round(sobel_grad_mad, 5),
+        "alpha_union_mad": round(alpha_union_mad, 5),
+        "fg_iou": round(fg_iou, 5),
+        "raw_rgb_mad": round(raw_rgb_mad, 5),
+        "is_trivial_color_shift": is_trivial_color_shift,
+        "passes_highres": bool(structural_delta >= 0.04 and not is_trivial_color_shift),
+        "passes_pixel": bool(structural_delta >= 0.08 and not is_trivial_color_shift),
     }
 
 
@@ -515,7 +646,8 @@ def process_board(use_aether_rmbg: bool = False, pixel_size: int = 48) -> list[d
             snapped = make_symmetric_hover_frame(tw)
             snapped.save(out_path)
             contact_items.append((f"{name} ({tw}x{th})", out_path))
-            qa_results.append(qa_asset(out_path, sp["size"], full_bleed=False))
+            hollow = (8, 8, tw - 8, th - 8) if tw >= 48 else None
+            qa_results.append(qa_asset(out_path, sp["size"], full_bleed=False, hollow_rect=hollow))
             continue
 
         src = None
@@ -562,7 +694,14 @@ def process_board(use_aether_rmbg: bool = False, pixel_size: int = 48) -> list[d
             snapped.save(out_path)
             contact_items.append((f"{name} ({tw}x{th})", out_path))
 
-        qa_results.append(qa_asset(out_path, sp["size"], full_bleed=sp["full_bleed"]))
+        qa_results.append(
+            qa_asset(
+                out_path,
+                sp["size"],
+                full_bleed=sp["full_bleed"],
+                highres_aa=(not sp["pixel"]),
+            )
+        )
 
     build_contact_sheet(contact_items, ART_SRC / "qa" / f"board_{pixel_size}px_contact.png")
     (ART_SRC / "qa" / f"board_{pixel_size}px_qa.json").write_text(json.dumps(qa_results, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -622,6 +761,83 @@ def process_pieces(pixel_size: int = 48) -> list[dict[str, Any]]:
     return qa_results
 
 
+def standardize_portrait_rgba(
+    img: Image.Image,
+    target_size: tuple[int, int] = (800, 1080),
+    bottom_margin: int = 24,
+    side_margin: int = 24,
+    top_margin: int = 24,
+    despill_edge: bool = True,
+    protect_boxes: list[tuple[int, int, int, int]] | None = None,
+) -> Image.Image:
+    """Standardize transparent portrait onto target_size (32-bit RGBA) with premultiplied LANCZOS resize."""
+    rgba = img.convert("RGBA")
+    arr = np.array(rgba, dtype=np.float32)
+    arr[arr[:, :, 3] <= 0.0, :3] = 0.0
+    ys, xs = np.where(arr[:, :, 3] >= 16.0)
+    target_w, target_h = target_size
+    if len(xs) == 0 or len(ys) == 0:
+        return Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+
+    x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+    crop_arr = arr[y0:y1, x0:x1]
+    cw, ch = x1 - x0, y1 - y0
+    avail_w = max(1, target_w - 2 * side_margin)
+    avail_h = max(1, target_h - top_margin - bottom_margin)
+    scale = min(avail_w / cw, avail_h / ch)
+    nw = max(1, int(round(cw * scale)))
+    nh = max(1, int(round(ch * scale)))
+
+    # Premultiplied alpha LANCZOS resize in float32 prevents (0,255,0) edge bleed & dark quantization banding
+    a = crop_arr[:, :, 3] / 255.0
+    premul_r = Image.fromarray(crop_arr[:, :, 0] * a, mode="F").resize((nw, nh), Image.Resampling.LANCZOS)
+    premul_g = Image.fromarray(crop_arr[:, :, 1] * a, mode="F").resize((nw, nh), Image.Resampling.LANCZOS)
+    premul_b = Image.fromarray(crop_arr[:, :, 2] * a, mode="F").resize((nw, nh), Image.Resampling.LANCZOS)
+    alpha_r = Image.fromarray(a, mode="F").resize((nw, nh), Image.Resampling.LANCZOS)
+
+    ra = np.clip(np.array(alpha_r, dtype=np.float32), 0.0, 1.0)
+    pr = np.clip(np.array(premul_r, dtype=np.float32), 0.0, 255.0)
+    pg = np.clip(np.array(premul_g, dtype=np.float32), 0.0, 255.0)
+    pb = np.clip(np.array(premul_b, dtype=np.float32), 0.0, 255.0)
+
+    out_a = np.round(ra * 255.0).astype(np.uint8)
+    alive = out_a > 0
+    safe_ra = np.where(alive, np.maximum(ra, 1.0 / 255.0), 1.0)
+    out_rgb = np.zeros((nh, nw, 3), dtype=np.float32)
+    out_rgb[:, :, 0] = np.where(alive, np.clip(pr / safe_ra, 0.0, 255.0), 0.0)
+    out_rgb[:, :, 1] = np.where(alive, np.clip(pg / safe_ra, 0.0, 255.0), 0.0)
+    out_rgb[:, :, 2] = np.where(alive, np.clip(pb / safe_ra, 0.0, 255.0), 0.0)
+
+    if despill_edge:
+        prot = np.zeros((nh, nw), dtype=bool)
+        if protect_boxes:
+            sx = nw / float(cw)
+            sy = nh / float(ch)
+            for bx0, by0, bx1, by1 in protect_boxes:
+                px0 = max(0, int(np.floor((bx0 - x0) * sx)))
+                py0 = max(0, int(np.floor((by0 - y0) * sy)))
+                px1 = min(nw, int(np.ceil((bx1 - x0) * sx)))
+                py1 = min(nh, int(np.ceil((by1 - y0) * sy)))
+                if px0 < px1 and py0 < py1:
+                    prot[py0:py1, px0:px1] = True
+
+        max_rb = np.maximum(out_rgb[:, :, 0], out_rgb[:, :, 2])
+        edge_fringe = alive & (~prot) & (out_a < 255) & (out_rgb[:, :, 1] > max_rb + 10.0)
+        interior_spill = alive & (~prot) & (out_rgb[:, :, 1] > max_rb + 18.0) & (out_rgb[:, :, 1] > 72.0)
+        clamp_mask = edge_fringe | interior_spill
+        out_rgb[clamp_mask, 1] = max_rb[clamp_mask] + 6.0
+
+    out_rgb[~alive] = 0.0
+    resized_arr = np.concatenate([np.round(out_rgb).astype(np.uint8), out_a[:, :, None]], axis=2)
+    resized = Image.fromarray(resized_arr, "RGBA")
+
+    canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    ox = (target_w - nw) // 2
+    oy = target_h - bottom_margin - nh
+    canvas.paste(resized, (ox, oy))
+    return canvas
+
+
 def process_portraits() -> list[dict[str, Any]]:
     src_dir = ART_SRC / "concepts" / "portraits"
     qa_results: list[dict[str, Any]] = []
@@ -632,12 +848,24 @@ def process_portraits() -> list[dict[str, Any]]:
     for src in sorted(src_dir.iterdir()):
         if src.suffix.lower() not in (".png", ".jpg", ".jpeg"):
             continue
-        stem = src.stem  # e.g. mason_stage_0
-        if "_stage_" in stem:
+        stem = src.stem  # e.g. mason_stage_0 or goblin_squad
+        if stem == "goblin_squad":
+            boss_id = "goblin_squad"
+            stage_name = "goblin_squad"
+            target_size = (960, 1080)
+            out_path = GAME_ASSETS / "portraits" / "goblin_squad.png"
+            label = "goblin_squad"
+        elif "_stage_" in stem:
             boss_id, stage_num = stem.split("_stage_", 1)
             stage_name = f"stage_{stage_num}"
+            target_size = (800, 1080)
+            out_path = GAME_ASSETS / "portraits" / boss_id / f"{stage_name}.png"
+            label = f"{boss_id}/{stage_name}"
         else:
             boss_id, stage_name = stem, "stage_0"
+            target_size = (800, 1080)
+            out_path = GAME_ASSETS / "portraits" / boss_id / f"{stage_name}.png"
+            label = f"{boss_id}/{stage_name}"
 
         img = Image.open(src).convert("RGBA")
         arr = np.array(img, dtype=np.float32)
@@ -656,30 +884,16 @@ def process_portraits() -> list[dict[str, Any]]:
             kcol = None
             keyed = key_border_flood(img, tol=42.0)
 
-        # Crop tightly to opaque subject, scale height to 1080px preserving aspect, center with 24px pad
-        karr = np.array(keyed)
-        ys, xs = np.where(karr[:, :, 3] >= 128)
-        if len(xs) > 0 and len(ys) > 0:
-            crop = keyed.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-            target_h = 1080
-            pad = 24
-            avail_h = target_h - 2 * pad
-            scale = avail_h / crop.height
-            nw = max(1, int(round(crop.width * scale)))
-            nh = max(1, int(round(crop.height * scale)))
-            resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
-            canvas = Image.new("RGBA", (nw + 2 * pad, target_h), (0, 0, 0, 0))
-            canvas.paste(resized, (pad, pad))
-        else:
-            canvas = keyed
-
-        out_dir = GAME_ASSETS / "portraits" / boss_id
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / f"{stage_name}.png"
-        q_canvas = canvas.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
-        q_canvas.save(out_path, optimize=True, compress_level=9)
-        contact_items.append((f"{boss_id}/{stage_name}", out_path))
-        qa_results.append(qa_asset(out_path, canvas.size, full_bleed=False, key_color=kcol))
+        canvas = standardize_portrait_rgba(
+            keyed,
+            target_size=target_size,
+            bottom_margin=24,
+            despill_edge=(kcol == (0, 255, 0)),
+        )
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        canvas.save(out_path, optimize=True)
+        contact_items.append((label, out_path))
+        qa_results.append(qa_asset(out_path, target_size, full_bleed=False, key_color=kcol, highres_aa=True))
 
     build_contact_sheet(contact_items, ART_SRC / "qa" / "portraits_contact.png", zoom=1)
     (ART_SRC / "qa" / "portraits_qa.json").write_text(json.dumps(qa_results, indent=2, ensure_ascii=False), encoding="utf-8")

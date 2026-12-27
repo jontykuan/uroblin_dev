@@ -20,12 +20,43 @@ var _preview_label: Label = null
 var _boss_box: HFlowContainer = null
 var _status_label: Label = null
 var _portrait_rect: TextureRect = null
+var _bg_rect: TextureRect = null
+var _portrait_frame_rect: TextureRect = null
+var _squad_rect: TextureRect = null
+
+
+func _make_dark_panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.06, 0.09, 0.84)
+	sb.border_color = Color(0.82, 0.68, 0.34, 0.88)
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.corner_radius_bottom_right = 6
+	sb.corner_radius_bottom_left = 6
+	sb.content_margin_left = 16
+	sb.content_margin_top = 16
+	sb.content_margin_right = 16
+	sb.content_margin_bottom = 16
+	return sb
 
 
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
 	_ui_built = true
+	_bg_rect = TextureRect.new()
+	_bg_rect.texture = AssetRegistryScript.get_camp_bg_texture()
+	_bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg_rect)
+
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 24)
@@ -34,6 +65,10 @@ func _ensure_ui() -> void:
 	margin.add_theme_constant_override("margin_bottom", 24)
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 24)
+
+	var left_panel := PanelContainer.new()
+	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_panel.add_theme_stylebox_override("panel", _make_dark_panel_style())
 
 	var root := VBoxContainer.new()
 	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -69,14 +104,45 @@ func _ensure_ui() -> void:
 	_status_label = Label.new()
 	root.add_child(_status_label)
 
+	_squad_rect = TextureRect.new()
+	_squad_rect.texture = AssetRegistryScript.get_goblin_squad_texture()
+	_squad_rect.custom_minimum_size = Vector2(180, 128)
+	_squad_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_squad_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_squad_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_squad_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_squad_rect.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	root.add_child(_squad_rect)
+
+	left_panel.add_child(root)
+
+	var portrait_slot := Control.new()
+	portrait_slot.custom_minimum_size = Vector2(400, 500)
+	portrait_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var portrait_center := CenterContainer.new()
+	portrait_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	portrait_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	_portrait_rect = TextureRect.new()
-	_portrait_rect.custom_minimum_size = Vector2(360, 520)
+	_portrait_rect.custom_minimum_size = Vector2(320, 432)
 	_portrait_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait_center.add_child(_portrait_rect)
+	portrait_slot.add_child(portrait_center)
 
-	hbox.add_child(root)
-	hbox.add_child(_portrait_rect)
+	_portrait_frame_rect = TextureRect.new()
+	_portrait_frame_rect.texture = AssetRegistryScript.get_portrait_frame_texture()
+	_portrait_frame_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait_frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_frame_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait_frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_slot.add_child(_portrait_frame_rect)
+
+	hbox.add_child(left_panel)
+	hbox.add_child(portrait_slot)
 	margin.add_child(hbox)
 	add_child(margin)
 
@@ -122,6 +188,12 @@ func _refresh_ui() -> void:
 		btn.pressed.connect(func(): select_boss(b_id))
 		_boss_box.add_child(btn)
 	_status_label.text = "目前目標關主：%s" % selected_boss_id
+	if _bg_rect != null and _bg_rect.texture == null:
+		_bg_rect.texture = AssetRegistryScript.get_camp_bg_texture()
+	if _squad_rect != null and _squad_rect.texture == null:
+		_squad_rect.texture = AssetRegistryScript.get_goblin_squad_texture()
+	if _portrait_frame_rect != null and _portrait_frame_rect.texture == null:
+		_portrait_frame_rect.texture = AssetRegistryScript.get_portrait_frame_texture()
 	if _portrait_rect != null:
 		_portrait_rect.texture = AssetRegistryScript.get_portrait_texture(selected_boss_id, 0)
 
